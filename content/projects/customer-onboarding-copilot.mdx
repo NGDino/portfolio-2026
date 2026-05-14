@@ -1,0 +1,25 @@
+## Problem
+
+Enterprise customer onboarding is repetitive but high-stakes. Solutions engineers spend hours on tasks that are largely templated: gathering requirements via the same discovery questions, generating configuration files from answers, and writing handoff docs for the implementation team. The work feels custom but follows a predictable pattern.
+
+## Solution
+
+An agentic co-pilot that automates the boilerplate while keeping the SE in the loop:
+
+1. **Discovery** — The agent runs a structured interview with the customer via chat, asking the right questions in the right order based on their product tier and use case
+2. **Configuration generation** — Answers are mapped to a configuration schema; the agent generates a draft config file and explains each setting
+3. **Handoff document** — The agent drafts a technical handoff doc (architecture diagram prompt, integration checklist, known gotchas) ready for human review and send
+
+## Architecture
+
+The co-pilot uses Claude's tool use capability to call internal APIs: fetching customer account data, looking up product configuration schemas, and submitting the final config for review. The agent is wrapped in a Next.js app with a simple chat UI.
+
+## What I Learned
+
+The most valuable design decision was making the agent interruptible — the SE can jump in at any point, correct a misunderstanding, and let the agent continue from there. Full automation is less valuable than automation-with-oversight for high-stakes customer work.
+
+## What's Next
+
+- Integration with Salesforce to pull existing account context automatically
+- Version history so SEs can compare configs across customer segments
+- Approval workflow before any config is applied to a live account

@@ -1,0 +1,35 @@
+## Problem
+
+Customer support is expensive and slow. Most AI chatbots handle text well, but voice is where the majority of high-stakes customer interactions still happen. Building a voice agent that feels natural requires stitching together multiple specialized models — and making the latency invisible.
+
+## Solution
+
+A full-duplex voice agent that handles support calls end-to-end:
+
+1. **Deepgram** transcribes the customer's speech in real-time (streaming STT)
+2. **Claude** receives the transcript, consults a knowledge base, and generates a response
+3. **ElevenLabs** converts Claude's text response to natural-sounding audio (TTS)
+4. The audio streams back to the caller with minimal perceptible latency
+
+## Architecture
+
+```
+Caller Audio → Deepgram (STT) → Claude (Reasoning) → ElevenLabs (TTS) → Audio Response
+                     ↑ streaming                    ↑ streaming
+```
+
+The entire pipeline runs over WebSockets to minimize round-trip latency. Claude is prompted with a system prompt that includes product documentation, FAQ content, and escalation rules — so it can answer questions, process simple requests, and hand off to a human when appropriate.
+
+## What I Learned
+
+Latency is the enemy of conversational AI. Three techniques made the biggest difference:
+
+1. **Streaming everything** — don't wait for a full transcript or full Claude response; pipe chunks through as they arrive
+2. **Interrupt handling** — detect when the caller starts speaking mid-response and cut the TTS stream immediately
+3. **Prompt compression** — keeping the system prompt tight reduces TTFT (time-to-first-token) measurably
+
+## What's Next
+
+- Sentiment detection to prioritize escalation
+- Post-call summarization and CRM integration
+- Multi-language support via Deepgram's language detection

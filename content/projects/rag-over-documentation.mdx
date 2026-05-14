@@ -1,0 +1,32 @@
+## Problem
+
+Product documentation is often sprawling, inconsistently organized, and hard to search. Users give up and open a support ticket instead. A semantic search layer on top of existing docs can dramatically reduce support load — but most RAG demos are toys that don't survive contact with real data.
+
+## Solution
+
+A production-ready RAG system built to handle messy, real-world documentation:
+
+1. **Ingestion pipeline** — Crawls and chunks documentation pages, cleans markdown, and generates embeddings via the Anthropic embedding endpoint
+2. **Vector store** — Embeddings stored in Pinecone with metadata (source URL, section title, last updated) for citation
+3. **Retrieval** — Hybrid search combining semantic similarity and keyword matching for higher recall
+4. **Generation** — Claude synthesizes retrieved chunks into a coherent answer, with inline citations linking back to source pages
+
+## Architecture
+
+```
+Docs → Chunker → Embeddings → Pinecone
+Query → Embeddings → Pinecone (similarity search) → Top-K Chunks
+      → Claude (with chunks as context) → Answer + Citations
+```
+
+Key decisions: chunking strategy (512 tokens with 64-token overlap) and a reranking step that uses Claude to score chunk relevance before final generation — significantly improving answer quality.
+
+## What I Learned
+
+Chunk size and overlap have an outsized impact on retrieval quality. Too small and you lose context; too large and you dilute relevance scores. The reranking step was the single biggest quality improvement — worth the extra latency for high-stakes queries.
+
+## What's Next
+
+- User feedback loop to improve retrieval over time
+- Multi-modal support (indexing diagrams and screenshots)
+- Streaming responses for lower perceived latency

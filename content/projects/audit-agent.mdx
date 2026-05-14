@@ -1,0 +1,37 @@
+## Problem
+
+Web performance is a competitive advantage, but most teams lack the bandwidth to continuously audit their sites and translate raw Lighthouse scores into actionable engineering work. The reports exist, but the gap between "here's your score" and "here's exactly what to fix and how" remains wide.
+
+## Solution
+
+Audit Agent closes that gap. Given any URL, it:
+
+1. Spins up a headless Chromium instance and runs a full Lighthouse audit
+2. Parses the raw audit JSON and extracts the highest-impact opportunities
+3. Passes the structured results to Claude with a prompt that asks for a prioritized, code-level remediation plan
+4. Returns a markdown report with specific file changes, code snippets, and estimated impact for each recommendation
+
+The agent is designed to be composable — it can run as a one-shot CLI tool, be embedded in a CI pipeline, or be triggered via webhook.
+
+## Architecture
+
+```
+URL Input → Lighthouse Runner → Raw Audit JSON
+         → Claude (claude-opus-4-7) → Prioritized Plan
+         → Markdown Report (stdout or file)
+```
+
+Key technical decisions:
+- **Lighthouse via Node.js API** rather than CLI, for programmatic control over configuration and output format
+- **Structured output from Claude** using tool use / JSON mode to ensure the remediation plan is machine-readable, not just prose
+- **Chunked context** to handle large audit payloads without hitting context limits
+
+## What I Learned
+
+Building this surfaced a key challenge with agentic workflows: the LLM needs enough context to give useful recommendations, but Lighthouse audit JSON is enormous. The solution was a preprocessing step that distills the raw audit into a compact, semantically rich summary before passing it to Claude.
+
+## What's Next
+
+- CI integration (GitHub Actions step that fails the build if score drops below threshold)
+- Team dashboard for tracking score history across multiple properties
+- Slack/email digest for weekly performance summaries

@@ -1,0 +1,37 @@
+## Problem
+
+Agents are notoriously hard to test. Unit tests don't capture emergent behavior; manual testing doesn't scale; and the moment you update your prompt or switch model versions, you have no systematic way to know if things got better or worse. Most teams ship agents with fingers crossed.
+
+## Solution
+
+A lightweight eval harness that brings software engineering discipline to agent development:
+
+1. **Test cases** — A YAML-based format for defining inputs, expected outputs, and pass/fail criteria
+2. **Runners** — Execute test cases against any agent implementation (swap prompts, models, or tool configs)
+3. **Scorers** — Pluggable evaluation functions: exact match, LLM-as-judge, regex, JSON schema validation
+4. **Reporting** — Pass rates per category, regression detection vs. baseline, and a diff view for answer changes
+
+## Architecture
+
+```yaml
+# Example test case
+- id: "returns-prioritized-list"
+  input: "Audit https://example.com and return the top 3 fixes"
+  criteria:
+    - type: llm_judge
+      prompt: "Does the response contain exactly 3 numbered recommendations?"
+    - type: json_schema
+      schema: { type: array, minItems: 3, maxItems: 3 }
+```
+
+The harness runs in CI (GitHub Actions), fails the pipeline if pass rate drops below a configurable threshold, and posts a summary to the PR as a comment.
+
+## What I Learned
+
+The most useful evals are the ones that catch real regressions — which means the test cases need to come from real failure modes, not hypothetical ones. Logging every production failure and converting it into a test case is the highest-leverage practice I've found.
+
+## What's Next
+
+- A/B testing mode to compare two agent configurations head-to-head
+- Latency and cost tracking alongside quality metrics
+- Integration with Anthropic's evaluation APIs
